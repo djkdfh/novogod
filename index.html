@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Новогодняя Игра</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <div class="hud" id="hud" style="display: none;">
+        <div class="hud-item">🎁 Побед: <span id="winCount">0</span></div>
+    </div>
+
+    <h1 class="title">Новогодняя Игра</h1>
+
+    <div class="difficulty-menu" id="diffMenu">
+        <button class="diff-btn" data-diff="easy">Легко (3 носка)</button>
+        <button class="diff-btn active" data-diff="medium">Средне (5 носков)</button>
+        <button class="diff-btn" data-diff="hard">Сложно (7 носков)</button>
+    </div>
+
+    <div class="santa-container" id="santa">
+      <div class="santa-scene">
+        <div class="santa-reins"></div>
+        <div class="sleigh">
+          <div class="sleigh-sack"></div>
+          <div class="santa-person">
+            <div class="santa-cap"></div>
+            <div class="santa-face">
+              <span class="santa-eye"></span>
+              <span class="santa-nose"></span>
+            </div>
+            <div class="santa-beard"></div>
+            <div class="santa-scarf"></div>
+            <div class="santa-jacket"></div>
+            <div class="santa-arm"></div>
+            <div class="santa-mitten"></div>
+          </div>
+          <div class="sleigh-seat"></div>
+          <div class="sleigh-runner"></div>
+        </div>
+        
+        <div class="simple-deer deer-one">
+          <div class="deer-neck"></div>
+          <div class="deer-head">
+            <i class="antler"></i>
+            <i class="deer-eye"></i>
+          </div>
+          <div class="deer-collar"></div>
+          <div class="deer-body"></div>
+          <i class="deer-leg leg-a"></i>
+          <i class="deer-leg leg-b"></i>
+          <i class="deer-leg leg-c"></i>
+        </div>
+        
+        <div class="simple-deer deer-two">
+          <div class="deer-neck"></div>
+          <div class="deer-head">
+            <i class="antler"></i>
+            <i class="deer-eye"></i>
+            <i class="red-nose"></i>
+          </div>
+          <div class="deer-collar"></div>
+          <div class="deer-body"></div>
+          <i class="deer-leg leg-a"></i>
+          <i class="deer-leg leg-b"></i>
+          <i class="deer-leg leg-c"></i>
+        </div>
+        
+        <div class="santa-spark spark-a">✦</div>
+        <div class="santa-spark spark-b">✧</div>
+      </div>
+      
+      <div class="santa-gift" id="santaGift"></div>
+    </div>
+
+    <div class="game-area" id="gameArea">
+        <div class="candy-stick"></div>
+    </div>
+
+    <div class="controls">
+        <button class="btn" id="actionBtn">Начать игру</button>
+    </div>
+
+    <div class="message" id="message"></div>
+
+    <div class="gift-overlay" id="giftOverlay">
+        <div class="gift-modal">
+            <div class="gift-big" id="giftBig">
+                <span class="gift-big-emoji">🎁</span>
+            </div>
+            <div class="gift-big-hint" id="giftBigHint">Кликни, чтобы открыть</div>
+        </div>
+        <div class="gift-loot" id="giftLoot"></div>
+    </div>
+
+    <div class="scroll-modal" id="scrollModal">
+        <div class="scroll-paper">
+            <h2 class="scroll-title">С Новым Годом!</h2>
+            <p class="scroll-text">
+                Дорогой друг!<br><br>
+                Пусть этот год принесёт тебе столько радости,
+                сколько снежинок в зимнем небе. Пусть сбудутся
+                все самые заветные желания, а удача сопутствует
+                тебе во всех начинаниях!<br><br>
+                Счастья, здоровья и волшебства!<br><br>
+                Твой Дедушка Мороз 🎅
+            </p>
+            <button class="scroll-close" id="scrollClose">Закрыть</button>
+        </div>
+    </div>
+
+    <script>
+        // ПОЛУЧЕНИЕ ЭЛЕМЕНТОВ СТРАНИЦЫ
+        const gameArea = document.getElementById('gameArea');
+        const messageEl = document.getElementById('message');
+        const actionBtn = document.getElementById('actionBtn');
+        const diffMenu = document.getElementById('diffMenu');
+        const hud = document.getElementById('hud');
+        const santa = document.getElementById('santa');
+        const santaGift = document.getElementById('santaGift');
+        const giftOverlay = document.getElementById('giftOverlay');
+        const giftBig = document.getElementById('giftBig');
+        const giftBigHint = document.getElementById('giftBigHint');
+        const giftLoot = document.getElementById('giftLoot');
+        const scrollModal = document.getElementById('scrollModal');
+        const scrollClose = document.getElementById('scrollClose');
+
+        // ПЕРЕМЕННЫЕ ДЛЯ ИГРЫ
+        let winCount = 0;
+        let socks = [];
+        let gameState = 'menu';
+        let currentSettings = { count: 5, swaps: 12, speed: 200, difficulty: 'medium' };
+
+        const lootSettings = {
+            easy:   { items: ['🍬', '🍬', '🍭', '🍬'] },
+            medium: { items: ['🔔', '🎄', '⛄', '🔔', '🎁'] },
+            hard:   { items: ['⭐', '🌟', '✨', '⭐', '💫', '🌟'] }
+        };
+
+        let lootQueue = [];
+        let lootGiven = 0;
+        let giftBusy = false;
+
+        // СОЗДАНИЕ СНЕГА НА ФОНЕ
+        for (let i = 0; i < 50; i++) {
+            const snow = document.createElement('div');
+            snow.className = 'snow';
+            snow.style.left = Math.random() * 100 + 'vw';
+            snow.style.width = snow.style.height = Math.random() * 5 + 2 + 'px';
+            snow.style.animationDuration = Math.random() * 5 + 5 + 's';
+            snow.style.animationDelay = '0s';
+            document.body.appendChild(snow);
+        }
+
+        // ВЫБОР СЛОЖНОСТИ
+        const diffButtons = document.querySelectorAll('.diff-btn');
+        for (let d = 0; d < diffButtons.length; d++) {
+            diffButtons[d].addEventListener('click', (e) => {
+                if (gameState !== 'menu') return;
+                for (let k = 0; k < diffButtons.length; k++) {
+                    diffButtons[k].classList.remove('active');
+                }
+                e.target.classList.add('active');
+                const diff = e.target.getAttribute('data-diff');
+                currentSettings.difficulty = diff;
+                
+                if (diff === 'easy') {
+                    currentSettings.count = 3;
+                    currentSettings.swaps = 6;
+                    currentSettings.speed = 300;
+                } else if (diff === 'medium') {
+                    currentSettings.count = 5;
+                    currentSettings.swaps = 12;
+                    currentSettings.speed = 200;
+                } else if (diff === 'hard') {
+                    currentSettings.count = 7;
+                    currentSettings.swaps = 20;
+                    currentSettings.speed = 100;
+                }
+                createSocks();
+            });
+        }
+
+        // ФУНКЦИЯ СОЗДАНИЯ НОСКОВ
+        const createSocks = () => {
+            const old = document.querySelectorAll('.sock-wrapper');
+            for (let j = 0; j < old.length; j++) {
+                old[j].parentNode.removeChild(old[j]);
+            }
+            socks = [];
+
+            const areaWidth = gameArea.offsetWidth;
+            const startOffset = 20;
+            const usableWidth = areaWidth - startOffset * 2;
+            const step = usableWidth / (currentSettings.count + 1);
+
+            for (let j = 0; j < currentSettings.count; j++) {
+                ((index) => {
+                    const wrapper = document.createElement('div');
+                    wrapper.className = 'sock-wrapper';
+                    wrapper.style.left = (startOffset + step * (index + 1) - 50) + 'px';
+                    wrapper.innerHTML =
+                        '<div class="sock-loop"></div>' +
+                        '<div class="sock-body"></div>' +
+                        '<div class="sock-cuff"></div>' +
+                        '<div class="gift-inside">🎁</div>';
+                    
+                    const sockObj = { element: wrapper, hasGift: false, opened: false };
+                    wrapper.addEventListener('click', () => {
+                        handleSockClick(sockObj);
+                    });
+                    gameArea.appendChild(wrapper);
+                    socks.push(sockObj);
+                })(j);
+            }
+        };
+
+        // ФУНКЦИЯ ЗАПУСКА ИГРЫ
+        const startGame = () => {
+            if (gameState !== 'menu') return;
+            gameState = 'showing';
+            actionBtn.classList.remove('show');
+            diffMenu.classList.add('hidden');
+            hud.style.display = 'block';
+            messageEl.classList.remove('show');
+            giftOverlay.classList.remove('visible');
+
+            createSocks();
+
+            const randomIndex = Math.floor(Math.random() * currentSettings.count);
+            const winningSock = socks[randomIndex];
+            winningSock.hasGift = true;
+
+            const sockRect = winningSock.element.getBoundingClientRect();
+
+            santaGift.innerText = '🎁';
+            santaGift.style.opacity = '1';
+            messageEl.innerText = 'Санта летит!';
+            messageEl.classList.add('show');
+            santa.style.display = 'block';
+            santa.classList.add('fly');
+
+            setTimeout(() => {
+                santaGift.style.opacity = '0';
+                const fallingGift = document.createElement('div');
+                fallingGift.innerText = '🎁';
+                fallingGift.style.position = 'fixed';
+                fallingGift.style.fontSize = '46px';
+                fallingGift.style.zIndex = '100';
+                fallingGift.style.pointerEvents = 'none';
+                fallingGift.style.transform = 'translate(-50%, -50%)';
+                document.body.appendChild(fallingGift);
+
+                const handRect = santaGift.getBoundingClientRect();
+                const startX = handRect.left + handRect.width / 2;
+                const startY = handRect.top + handRect.height / 2;
+                const endX = sockRect.left + sockRect.width / 2;
+                const endY = sockRect.top + sockRect.height * 0.58;
+                const dx = endX - startX;
+                const dy = endY - startY;
+                const throwStart = new Date().getTime();
+                const throwDuration = 1050;
+                messageEl.innerText = 'Лови подарок!';
+
+                const throwTimer = setInterval(() => {
+                    const t = Math.min(1, (new Date().getTime() - throwStart) / throwDuration);
+                    const x = startX + dx * t;
+                    const y = startY + dy * t - Math.sin(Math.PI * t) * 145;
+                    const scale = 0.9 + 0.18 * Math.sin(Math.PI * t);
+                    const rotation = 540 * t;
+                    fallingGift.style.left = x + 'px';
+                    fallingGift.style.top = y + 'px';
+                    fallingGift.style.transform = `translate(-50%, -50%) rotate(${rotation}deg) scale(${scale})`;
+                    
+                    if (t < 1) return;
+                    clearInterval(throwTimer);
+
+                    const bounceStart = new Date().getTime();
+                    const bounceTimer = setInterval(() => {
+                        const bt = Math.min(1, (new Date().getTime() - bounceStart) / 230);
+                        let bScale, bY;
+                        if (bt < 0.35) {
+                            bScale = 1 + 0.18 * (bt / 0.35);
+                            bY = -50 - 15 * (bt / 0.35);
+                        } else {
+                            bScale = 1.18 - 0.98 * ((bt - 0.35) / 0.65);
+                            bY = -65 + 15 * ((bt - 0.35) / 0.65);
+                        }
+                        fallingGift.style.transform = `translate(-50%, ${bY}%) rotate(${rotation + 25 * bt}deg) scale(${bScale})`;
+                        
+                        if (bt < 1) return;
+                        clearInterval(bounceTimer);
+                        fallingGift.parentNode.removeChild(fallingGift);
+
+                        const giftContainer = winningSock.element.querySelector('.gift-inside');
+                        giftContainer.innerText = '🎁';
+                        giftContainer.style.transform = 'translateX(-50%) scale(1.2)';
+                        giftContainer.style.opacity = '1';
+                        
+                        setTimeout(() => {
+                            giftContainer.style.transform = 'translateX(-50%) scale(0)';
+                            giftContainer.style.opacity = '0';
+                        }, 500);
+                    }, 16);
+                }, 16);
+            }, 2000);
+
+            setTimeout(() => {
+                santa.classList.remove('fly');
+                santa.style.display = 'none';
+                messageEl.classList.remove('show');
+                gameState = 'shuffling';
+                startShuffling();
+            }, 4800);
+        };
+
+        // ФУНКЦИЯ ПЕРЕМЕШИВАНИЯ НОСКОВ
+        const startShuffling = () => {
+            messageEl.innerText = 'Мешаем...';
+            messageEl.classList.add('show');
+            let i = 0;
+
+            const nextSwap = () => {
+                if (i >= currentSettings.swaps) {
+                    gameState = 'guessing';
+                    messageEl.classList.remove('show');
+                    for (let j = 0; j < socks.length; j++) {
+                        socks[j].element.classList.add('clickable');
+                    }
+                    return;
+                }
+                
+                let a = Math.floor(Math.random() * currentSettings.count);
+                let b = Math.floor(Math.random() * currentSettings.count);
+                while (a === b) {
+                    b = Math.floor(Math.random() * currentSettings.count);
+                }
+                
+                animateSwap(socks[a], socks[b], () => {
+                    i++;
+                    setTimeout(nextSwap, currentSettings.speed);
+                });
+            };
+            nextSwap();
+        };
+
+        // ФУНКЦИЯ АНИМАЦИИ ОБМЕНА МЕСТАМИ
+        const animateSwap = (sockA, sockB, done) => {
+            const leftA = parseFloat(sockA.element.style.left);
+            const leftB = parseFloat(sockB.element.style.left);
+            
+            sockA.element.style.transition = 'left 0.3s cubic-bezier(0.4, 0, 0.2, 1)';
+            sockB.element.style.transition = 'left 0.3s cubic-bezier(0.4, 0, 0.2, 1)';
+            sockA.element.style.left = leftB + 'px';
+            sockB.element.style.left = leftA + 'px';
+            sockA.element.style.transform = 'rotate(5deg) translateY(-15px)';
+            sockB.element.style.transform = 'rotate(5deg) translateY(-15px)';
+            
+            setTimeout(() => {
+                sockA.element.style.transform = 'rotate(5deg)';
+                sockB.element.style.transform = 'rotate(5deg)';
+                
+                const indexA = socks.indexOf(sockA);
+                const indexB = socks.indexOf(sockB);
+                socks[indexA] = sockB;
+                socks[indexB] = sockA;
+                
+                setTimeout(done, 100);
+            }, 300);
+        };
+
+        // ОБРАБОТКА КЛИКА ПО НОСКУ
+        const handleSockClick = (sock) => {
+            if (gameState !== 'guessing') return;
+            if (sock.opened) return;
+            
+            gameState = 'gameover';
+            for (let i = 0; i < socks.length; i++) {
+                socks[i].element.classList.remove('clickable');
+            }
+
+            if (sock.hasGift) {
+                sock.opened = true;
+                sock.element.classList.add('opened');
+                winCount++;
+                document.getElementById('winCount').innerText = winCount;
+
+                messageEl.innerText = 'Угадал! 🎉';
+                messageEl.style.color = '#ffd700';
+                messageEl.classList.add('show');
+                
+                setTimeout(() => {
+                    messageEl.classList.remove('show');
+                }, 1200);
+
+                showGiftFromSock(sock);
+                actionBtn.classList.remove('show');
+            } else {
+                sock.element.classList.add('wrong');
+                messageEl.innerText = 'Мимо!';
+                messageEl.style.color = '#ff0055';
+                messageEl.classList.add('show');
+                
+                let winningSock = null;
+                for (let k = 0; k < socks.length; k++) {
+                    if (socks[k].hasGift) {
+                        winningSock = socks[k];
+                        break;
+                    }
+                }
+                
+                if (winningSock) {
+                    winningSock.element.classList.add('opened');
+                    const gift = winningSock.element.querySelector('.gift-inside');
+                    gift.innerText = '🎁';
+                    gift.style.opacity = '1';
+                    gift.style.transform = 'translateX(-50%) scale(1.2)';
+                }
+                
+                setTimeout(() => {
+                    messageEl.classList.remove('show');
+                    actionBtn.innerText = 'Играть ещё';
+                    actionBtn.classList.add('show');
+                }, 1500);
+            }
+        };
+
+        // ФУНКЦИЯ ПОКАЗА ПОДАРКА В ЦЕНТРЕ ЭКРАНА
+        const showGiftFromSock = (sock) => {
+            const settings = lootSettings[currentSettings.difficulty];
+            lootQueue = settings.items.slice();
+            lootGiven = 0;
+
+            const sockRect = sock.element.getBoundingClientRect();
+
+            const startGift = document.createElement('div');
+            startGift.className = 'gift-travel';
+            startGift.innerText = '🎁';
+            startGift.style.position = 'fixed';
+            startGift.style.left = sockRect.left + 'px';
+            startGift.style.top = sockRect.top + 'px';
+            startGift.style.width = '100px';
+            startGift.style.height = '100px';
+            startGift.style.fontSize = '60px';
+            startGift.style.lineHeight = '100px';
+            startGift.style.textAlign = 'center';
+            startGift.style.zIndex = '300';
+            startGift.style.transition = 'all 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275)';
+            document.body.appendChild(startGift);
+
+            setTimeout(() => {
+                const vw = window.innerWidth;
+                const vh = window.innerHeight;
+                const size = Math.min(vw * 0.45, vh * 0.5, 280);
+                startGift.style.left = (vw / 2 - size / 2) + 'px';
+                startGift.style.top = (vh / 2 - size / 2) + 'px';
+                startGift.style.width = size + 'px';
+                startGift.style.height = size + 'px';
+                startGift.style.fontSize = (size * 0.7) + 'px';
+                startGift.style.lineHeight = size + 'px';
+            }, 50);
+
+            setTimeout(() => {
+                if (startGift.parentNode) {
+                    startGift.parentNode.removeChild(startGift);
+                }
+                giftOverlay.classList.add('visible');
+                giftBig.style.transform = 'scale(1)';
+                giftBig.style.opacity = '1';
+                giftBig.querySelector('.gift-big-emoji').innerText = '🎁';
+                giftBigHint.innerText = 'Кликни, чтобы открыть';
+                giftBigHint.classList.add('visible');
+                giftLoot.innerHTML = '';
+                giftLoot.classList.remove('visible');
+                giftBusy = false;
+                giftBig.onclick = openGiftOnce;
+            }, 850);
+        };
+
+        // ПЕРВЫЙ КЛИК ПО ПОДАРКУ
+        const openGiftOnce = () => {
+            if (giftBusy) return;
+            if (lootGiven >= lootQueue.length) {
+                openScroll();
+                return;
+            }
+            giftBusy = true;
+
+            giftBig.style.transform = 'scale(0.85)';
+            setTimeout(() => {
+                giftBig.style.transform = 'scale(0)';
+                giftBig.style.opacity = '0';
+                dropLootItems();
+            }, 200);
+        };
+
+        // ВЫПАДЕНИЕ ПРЕДМЕТОВ
+        const dropLootItems = () => {
+            const remaining = lootQueue.length - lootGiven;
+            const dropCount = Math.min(remaining, Math.floor(Math.random() * 2) + 2);
+            const dropItems = [];
+            
+            for (let i = 0; i < dropCount; i++) {
+                dropItems.push(lootQueue[lootGiven]);
+                lootGiven++;
+            }
+
+            const centerX = window.innerWidth / 2;
+            const centerY = window.innerHeight / 2;
+            let delay = 0;
+
+            for (let j = 0; j < dropItems.length; j++) {
+                ((item, idx) => {
+                    setTimeout(() => {
+                        spawnFallingItem(item, centerX, centerY, idx);
+                    }, delay);
+                    delay += 220;
+                })(dropItems[j], j);
+            }
+
+            setTimeout(() => {
+                giftLoot.classList.add('visible');
+                if (lootGiven < lootQueue.length) {
+                    giftBig.style.transform = 'scale(0)';
+                    giftBig.style.opacity = '0';
+                    setTimeout(() => {
+                        giftBig.querySelector('.gift-big-emoji').innerText = '🎁';
+                        giftBig.style.transform = 'scale(1)';
+                        giftBig.style.opacity = '1';
+                        giftBigHint.innerText = 'Кликни, чтобы открыть';
+                        giftBigHint.classList.add('visible');
+                        giftBusy = false;
+                    }, 350);
+                } else {
+                    setTimeout(() => {
+                        giftBig.querySelector('.gift-big-emoji').innerText = '📜';
+                        giftBig.style.transform = 'scale(1)';
+                        giftBig.style.opacity = '1';
+                        giftBigHint.innerText = 'Кликни, чтобы развернуть свиток';
+                        giftBigHint.classList.add('visible');
+                        giftBusy = false;
+                        giftBig.onclick = openScroll;
+                    }, 350);
+                }
+            }, delay + 200);
+        };
+
+        // АНИМАЦИЯ ПАДЕНИЯ ПРЕДМЕТА
+        const spawnFallingItem = (item, cx, cy, idx) => {
+            const el = document.createElement('div');
+            el.className = 'falling-item';
+            el.innerText = item;
+            document.body.appendChild(el);
+
+            const startX = cx + (Math.random() * 60 - 30);
+            const startY = cy + 20;
+            el.style.left = startX + 'px';
+            el.style.top = startY + 'px';
+
+            const fallStart = new Date().getTime();
+            const duration = 900 + idx * 100;
+            const drift = (Math.random() * 160 - 80);
+
+            const timer = setInterval(() => {
+                const t = Math.min(1, (new Date().getTime() - fallStart) / duration);
+                const y = startY + t * 260;
+                const x = startX + drift * t;
+                const rot = t * 720;
+                const scale = 1 + t * 0.4;
+                
+                el.style.left = x + 'px';
+                el.style.top = y + 'px';
+                el.style.transform = `translate(-50%, -50%) rotate(${rot}deg) scale(${scale})`;
+                el.style.opacity = 1 - t * 0.3;
+                
+                if (t < 1) return;
+                clearInterval(timer);
+                
+                const lootItem = document.createElement('div');
+                lootItem.className = 'loot-row';
+                lootItem.innerText = item;
+                giftLoot.appendChild(lootItem);
+                
+                if (el.parentNode) {
+                    el.parentNode.removeChild(el);
+                }
+            }, 16);
+        };
+
+        // ОТКРЫТИЕ СВИТКА
+        const openScroll = () => {
+            giftBig.style.transform = 'scale(0)';
+            giftBig.style.opacity = '0';
+            giftBigHint.classList.remove('visible');
+            setTimeout(() => {
+                scrollModal.classList.add('visible');
+            }, 400);
+        };
+
+        // ЗАКРЫТИЕ СВИТКА
+        scrollClose.addEventListener('click', () => {
+            scrollModal.classList.remove('visible');
+            setTimeout(() => {
+                giftOverlay.classList.remove('visible');
+                giftBig.style.transform = 'scale(1)';
+                giftBig.style.opacity = '1';
+                giftLoot.innerHTML = '';
+                giftLoot.classList.remove('visible');
+                giftBigHint.classList.remove('visible');
+                
+                actionBtn.innerText = 'Играть ещё';
+                actionBtn.classList.add('show');
+            }, 300);
+        });
+
+        // ОБРАБОТКА ГЛАВНОЙ КНОПКИ
+        actionBtn.addEventListener('click', () => {
+            if (gameState === 'gameover') {
+                gameState = 'menu';
+                messageEl.classList.remove('show');
+                diffMenu.classList.remove('hidden');
+                hud.style.display = 'none';
+                giftOverlay.classList.remove('visible');
+                giftLoot.innerHTML = '';
+                giftLoot.classList.remove('visible');
+                giftBigHint.classList.remove('visible');
+                createSocks();
+                actionBtn.innerText = 'Начать игру';
+            } else if (gameState === 'menu') {
+                startGame();
+            }
+        });
+
+        // ЗАПУСК ПРИ ЗАГРУЗКЕ
+        createSocks();
+        actionBtn.classList.add('show');
+        actionBtn.innerText = 'Начать игру';
+    </script>
+</body>
+</html>

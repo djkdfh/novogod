@@ -1,0 +1,1154 @@
+/* Подключение локальных шрифтов из папки fonts */
+@font-face {
+    font-family: 'Marck Script';
+    src: url('fonts/MarckScript-Regular.ttf') format('truetype');
+    font-weight: normal;
+    font-style: normal;
+}
+
+@font-face {
+    font-family: 'Montserrat';
+    src: url('fonts/Montserrat-VariableFont_wght.ttf') format('truetype');
+    font-weight: 100 900;
+    font-style: normal;
+}
+
+@font-face {
+    font-family: 'Montserrat';
+    src: url('fonts/Montserrat-Italic-VariableFont_wght.ttf') format('truetype');
+    font-weight: 100 900;
+    font-style: italic;
+}
+
+/* Сброс базовых стилей */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+/* Общие стили страницы */
+body {
+    background: radial-gradient(circle at top, #1e3c52 0%, #0d1b2a 100%);
+    height: 100vh;
+    text-align: center;
+    font-family: 'Montserrat', sans-serif;
+    overflow: hidden;
+    color: #fff;
+    padding-top: 60px;
+}
+
+/* Снег на фоне */
+.snow {
+    position: fixed;
+    top: -12px;
+    background: #fff;
+    border-radius: 50%;
+    pointer-events: none;
+    opacity: 0.7;
+    z-index: 0;
+    will-change: transform;
+    animation: fall linear infinite;
+}
+
+@keyframes fall {
+    from {
+        transform: translate3d(0, 0, 0);
+    }
+    to {
+        transform: translate3d(50px, 110vh, 0);
+    }
+}
+
+/* Заголовок игры */
+.title {
+    font-family: 'Marck Script', cursive;
+    font-size: 60px;
+    color: #ffd700;
+    text-shadow: 0 0 20px rgba(255, 215, 0, 0.5);
+    margin-top: 0;
+    margin-bottom: 10px;
+    z-index: 10;
+    position: relative;
+}
+
+/* Панель счета  */
+.hud {
+    position: absolute;
+    top: 20px;
+    right: 30px;
+    font-size: 24px;
+    z-index: 100;
+    background: rgba(0, 0, 0, 0.3);
+    padding: 10px 20px;
+    border-radius: 20px;
+    backdrop-filter: blur(5px);
+}
+
+.hud-item {
+    display: inline-block;
+    color: #fff;
+    font-weight: bold;
+}
+
+.hud-item span {
+    color: #ffd700;
+}
+
+/* Меню выбора сложности */
+.difficulty-menu {
+    margin-bottom: 20px;
+    z-index: 20;
+    transition: opacity 0.3s;
+    position: relative;
+    display: inline-block;
+}
+
+.difficulty-menu.hidden {
+    display: none;
+}
+
+.diff-btn {
+    padding: 10px 20px;
+    font-size: 16px;
+    font-weight: bold;
+    background: rgba(255, 255, 255, 0.1);
+    border: 2px solid rgba(255, 255, 255, 0.3);
+    color: #fff;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all 0.3s;
+    margin: 0 10px;
+}
+
+.diff-btn:hover {
+    background: rgba(255, 255, 255, 0.2);
+}
+
+.diff-btn.active {
+    background: #d32f2f;
+    border-color: #ffd700;
+    box-shadow: 0 0 15px #d32f2f;
+}
+
+/* Игровое поле и веревка */
+.game-area {
+    position: relative;
+    width: 90vw;
+    max-width: 1100px;
+    height: 300px;
+    z-index: 10;
+    margin: 0 auto;
+}
+
+.candy-stick {
+    position: absolute;
+    top: 10px;
+    left: 0;
+    width: 100%;
+    height: 20px;
+    background: repeating-linear-gradient(
+        -45deg,
+        #d32f2f,
+        #d32f2f 15px,
+        #ffffff 15px,
+        #ffffff 30px
+    );
+    border-radius: 10px;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.5), inset 0 -3px 5px rgba(0, 0, 0, 0.3);
+    z-index: 1;
+}
+
+/* Носки */
+.sock-wrapper {
+    position: absolute;
+    top: 0;
+    width: 100px;
+    height: 200px;
+    cursor: pointer;
+    z-index: 2;
+    transform-origin: 18px 10px;
+    transform: rotate(5deg);
+    transition: transform 0.3s;
+}
+
+.sock-wrapper.clickable:hover {
+    transform: rotate(5deg) translateY(-5px);
+}
+
+.sock-wrapper.clickable:hover .sock-body {
+    filter: drop-shadow(0 0 15px rgba(255, 215, 0, 0.8));
+}
+
+.sock-wrapper:not(.clickable) {
+    cursor: not-allowed;
+}
+
+.sock-loop {
+    position: absolute;
+    top: 0;
+    left: 15px;
+    width: 6px;
+    height: 55px;
+    background: #b71c1c;
+    border-radius: 3px;
+    z-index: 10;
+    box-shadow: 1px 0 3px rgba(0, 0, 0, 0.6), inset 1px 0 2px rgba(255, 255, 255, 0.3);
+}
+
+.sock-body {
+    position: absolute;
+    top: 55px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 80px;
+    height: 130px;
+    background-color: #d32f2f;
+    background-image: radial-gradient(circle, #fff 2px, transparent 2px);
+    background-size: 15px 15px;
+    border-radius: 7px 7px 13px 13px;
+    clip-path: polygon(7% 0, 93% 0, 93% 66%, 100% 76%, 98% 86%, 88% 94%, 73% 100%, 18% 100%, 5% 94%, 0 84%, 0 0);
+    box-shadow: inset -5px -5px 15px rgba(0, 0, 0, 0.5), 0 10px 20px rgba(0, 0, 0, 0.5);
+    transition: all 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    overflow: hidden;
+    z-index: 1;
+}
+
+.sock-body::after {
+    content: "";
+    position: absolute;
+    right: -2px;
+    bottom: 1px;
+    width: 43px;
+    height: 27px;
+    background: inherit;
+    border-radius: 0 0 22px 12px;
+    opacity: 0.98;
+}
+
+.sock-cuff {
+    position: absolute;
+    top: 45px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 86px;
+    height: 40px;
+    background: linear-gradient(180deg, #fff, #e7edf2);
+    border-radius: 9px 9px 3px 3px;
+    z-index: 2;
+    box-shadow: inset 0 -5px 10px rgba(0, 0, 0, 0.1), 0 2px 5px rgba(0, 0, 0, 0.3);
+    border-bottom: 3px solid #cbd2d8;
+}
+
+.gift-inside {
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%) scale(0);
+    width: 60px;
+    height: 60px;
+    z-index: 4;
+    opacity: 0;
+    transition: all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    text-align: center;
+    font-size: 50px;
+    line-height: 60px;
+}
+
+/* Состояния носка */
+.sock-wrapper.opened .sock-body {
+    transform: translateX(-50%) translateY(50px) rotate(15deg);
+    opacity: 0;
+}
+
+.sock-wrapper.opened .sock-cuff,
+.sock-wrapper.opened .sock-loop {
+    opacity: 0;
+}
+
+.sock-wrapper.opened .gift-inside {
+    transform: translateX(-50%) scale(1.2);
+    opacity: 1;
+}
+
+.sock-wrapper.wrong .sock-body {
+    background-color: #333;
+    background-image: none;
+    box-shadow: none;
+}
+
+.sock-wrapper.wrong .sock-cuff {
+    background: #555;
+    border-bottom-color: #333;
+}
+
+.sock-wrapper.wrong .sock-loop {
+    background: #555;
+}
+
+/* Санта на санях */
+.santa-container {
+    position: fixed;
+    top: 12%;
+    left: -560px;
+    width: 520px;
+    height: 250px;
+    z-index: 50;
+    pointer-events: none;
+    display: none;
+}
+
+.santa-container.fly {
+    display: block;
+    animation: fly-across 4.8s linear forwards;
+}
+
+@keyframes fly-across {
+    0% {
+        left: -560px;
+    }
+    100% {
+        left: calc(100vw + 30px);
+    }
+}
+
+.santa-scene {
+    position: relative;
+    width: 520px;
+    height: 250px;
+    transform: scale(0.88);
+    transform-origin: top left;
+    filter: saturate(0.82) contrast(0.94) drop-shadow(3px 4px 2px rgba(0, 0, 0, 0.25));
+    animation: santa-wobble 0.42s steps(2, end) infinite alternate;
+}
+
+@keyframes santa-wobble {
+    from {
+        transform: scale(0.88) rotate(-1deg) translateY(0);
+    }
+    to {
+        transform: scale(0.88) rotate(1deg) translateY(5px);
+    }
+}
+
+.sleigh {
+    position: absolute;
+    left: 22px;
+    top: 112px;
+    width: 235px;
+    height: 105px;
+}
+
+.sleigh-seat {
+    position: absolute;
+    left: 0;
+    top: 38px;
+    width: 225px;
+    height: 57px;
+    background: linear-gradient(#d92638, #8e0000);
+    border: 3px solid #6f1717;
+    border-radius: 12px 8px 38px 28px;
+    box-shadow: 0 6px 12px rgba(0, 0, 0, 0.33);
+}
+
+.sleigh-seat:before {
+    content: "";
+    position: absolute;
+    left: 8px;
+    right: 8px;
+    top: 9px;
+    height: 7px;
+    border-radius: 8px;
+    background: #ffd36b;
+}
+
+.sleigh-runner {
+    position: absolute;
+    left: -7px;
+    top: 91px;
+    width: 250px;
+    height: 18px;
+    border-bottom: 6px solid #d5ad54;
+    border-right: 6px solid #d5ad54;
+    border-radius: 0 0 35px 20px;
+    transform: skewX(-12deg);
+}
+
+.sleigh-sack {
+    position: absolute;
+    left: 12px;
+    top: 0;
+    width: 76px;
+    height: 78px;
+    background: #287447;
+    border: 3px solid #174d31;
+    border-radius: 48% 52% 38% 42%;
+    transform: rotate(-12deg);
+    z-index: 2;
+}
+
+.sleigh-sack:before {
+    content: "";
+    position: absolute;
+    left: 12px;
+    top: 22px;
+    width: 52px;
+    height: 5px;
+    background: #d5b66e;
+    transform: rotate(12deg);
+    box-shadow: 0 22px #d5b66e;
+}
+
+.sleigh-sack:after {
+    content: "";
+    position: absolute;
+    top: -7px;
+    left: 28px;
+    width: 22px;
+    height: 15px;
+    border: 4px solid #d5b66e;
+    border-bottom: 0;
+    border-radius: 50% 50% 0 0;
+}
+
+.santa-person {
+    position: absolute;
+    left: 92px;
+    top: -10px;
+    width: 115px;
+    height: 120px;
+    z-index: 5;
+}
+
+.santa-jacket {
+    position: absolute;
+    left: 17px;
+    top: 54px;
+    width: 78px;
+    height: 60px;
+    background: #d92638;
+    border: 2px solid #94151d;
+    border-radius: 28px 30px 12px 12px;
+}
+
+.santa-jacket:before {
+    content: "";
+    position: absolute;
+    left: 33px;
+    top: 2px;
+    height: 53px;
+    width: 10px;
+    background: #fff;
+    border-radius: 8px;
+}
+
+.santa-jacket:after {
+    content: "";
+    position: absolute;
+    left: 10px;
+    top: 33px;
+    width: 58px;
+    height: 7px;
+    background: #38251e;
+    border-radius: 5px;
+}
+
+.santa-face {
+    position: absolute;
+    left: 35px;
+    top: 13px;
+    width: 51px;
+    height: 49px;
+    background: #efbd9b;
+    border: 2px solid #bd8064;
+    border-radius: 50%;
+    z-index: 4;
+}
+
+.santa-eye {
+    position: absolute;
+    left: 12px;
+    top: 17px;
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: #30211d;
+    box-shadow: 19px 0 #30211d;
+}
+
+.santa-nose {
+    position: absolute;
+    left: 21px;
+    top: 25px;
+    width: 9px;
+    height: 7px;
+    border-radius: 50%;
+    background: #e58e7e;
+}
+
+.santa-beard {
+    position: absolute;
+    left: 32px;
+    top: 42px;
+    width: 58px;
+    height: 45px;
+    z-index: 6;
+    background: #fff;
+    border: 2px solid #dce4e9;
+    border-radius: 10px 12px 28px 28px;
+    clip-path: polygon(0 0, 100% 0, 92% 70%, 72% 100%, 50% 78%, 28% 100%, 8% 70%);
+}
+
+.santa-cap {
+    position: absolute;
+    left: 28px;
+    top: 0;
+    width: 67px;
+    height: 34px;
+    z-index: 7;
+    background: #c91f2b;
+    border: 2px solid #8d101b;
+    border-radius: 70% 70% 12% 12%;
+    transform: rotate(-7deg);
+}
+
+.santa-cap:before {
+    content: "";
+    position: absolute;
+    left: -4px;
+    bottom: -7px;
+    width: 72px;
+    height: 12px;
+    background: #fff;
+    border-radius: 10px;
+}
+
+.santa-cap:after {
+    content: "";
+    position: absolute;
+    right: -12px;
+    top: -4px;
+    width: 17px;
+    height: 17px;
+    background: #fff;
+    border-radius: 50%;
+}
+
+.santa-scarf {
+    position: absolute;
+    left: 21px;
+    top: 57px;
+    width: 75px;
+    height: 11px;
+    background: #fff;
+    border-radius: 8px;
+    z-index: 8;
+}
+
+.santa-arm {
+    position: absolute;
+    left: 77px;
+    top: 62px;
+    width: 61px;
+    height: 16px;
+    background: #d92638;
+    border: 3px solid #94151d;
+    border-radius: 12px;
+    transform: rotate(-24deg);
+    transform-origin: left center;
+    z-index: 9;
+}
+
+.santa-arm:after {
+    content: "";
+    position: absolute;
+    right: 0;
+    top: -2px;
+    width: 17px;
+    height: 19px;
+    background: #fff;
+    border-radius: 8px;
+}
+
+.santa-mitten {
+    position: absolute;
+    left: 128px;
+    top: 31px;
+    width: 19px;
+    height: 19px;
+    background: #efbd9b;
+    border: 2px solid #bd8064;
+    border-radius: 50%;
+    z-index: 10;
+}
+
+.santa-gift {
+    position: absolute;
+    top: 82px;
+    left: 224px;
+    font-size: 38px;
+    opacity: 0;
+    transition: opacity 0.2s;
+    z-index: 60;
+}
+
+.santa-reins {
+    position: absolute;
+    left: 205px;
+    top: 155px;
+    width: 220px;
+    height: 45px;
+    border-bottom: 3px solid #d5b36f;
+    border-radius: 50%;
+    transform: rotate(-8deg);
+    z-index: 3;
+}
+
+/* Олени */
+.simple-deer {
+    position: absolute;
+    top: 94px;
+    width: 100px;
+    height: 125px;
+    z-index: 4;
+    animation: deer-hop 0.34s ease-in-out infinite alternate;
+    transform-origin: 50% 70%;
+}
+
+.deer-one {
+    left: 330px;
+    opacity: 0.86;
+    transform: scale(0.82);
+    animation-delay: 0.16s;
+}
+
+.deer-two {
+    left: 410px;
+}
+
+.deer-body {
+    position: absolute;
+    left: 8px;
+    top: 54px;
+    width: 66px;
+    height: 32px;
+    background: #8d5524;
+    border: 2px solid #5d3a24;
+    border-radius: 48% 42% 38% 45%;
+}
+
+.deer-neck {
+    position: absolute;
+    left: 57px;
+    top: 28px;
+    width: 22px;
+    height: 49px;
+    background: #8d5524;
+    border: 2px solid #5d3a24;
+    border-radius: 12px;
+    transform: rotate(-19deg);
+    z-index: 2;
+}
+
+.deer-head {
+    position: absolute;
+    left: 57px;
+    top: 16px;
+    width: 38px;
+    height: 29px;
+    background: #98603b;
+    border: 2px solid #593322;
+    border-radius: 45% 55% 40% 40%;
+    z-index: 4;
+}
+
+.deer-head:after {
+    content: "";
+    position: absolute;
+    right: -8px;
+    top: 10px;
+    width: 15px;
+    height: 10px;
+    background: #d9a17c;
+    border-radius: 50%;
+}
+
+.deer-eye {
+    position: absolute;
+    left: 10px;
+    top: 8px;
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: #211914;
+    z-index: 2;
+}
+
+.antler {
+    position: absolute;
+    left: 9px;
+    top: -25px;
+    width: 4px;
+    height: 30px;
+    background: #d7b17d;
+    border-radius: 5px;
+    transform: rotate(-16deg);
+}
+
+.antler:before,
+.antler:after {
+    content: "";
+    position: absolute;
+    width: 16px;
+    height: 4px;
+    background: #d7b17d;
+    border-radius: 5px;
+}
+
+.antler:before {
+    left: -10px;
+    top: 7px;
+    transform: rotate(25deg);
+}
+
+.antler:after {
+    left: 1px;
+    top: 14px;
+    transform: rotate(-35deg);
+}
+
+.red-nose {
+    position: absolute;
+    right: -8px;
+    top: 13px;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: #ff1744;
+    box-shadow: 0 0 9px #ff1744;
+    z-index: 4;
+}
+
+.deer-collar {
+    position: absolute;
+    left: 60px;
+    top: 47px;
+    width: 25px;
+    height: 8px;
+    background: #d92638;
+    border-bottom: 2px solid #ffd700;
+    transform: rotate(-19deg);
+    z-index: 5;
+}
+
+.deer-leg {
+    position: absolute;
+    top: 80px;
+    width: 6px;
+    height: 37px;
+    background: #5d3a1a;
+    border-radius: 4px;
+    transform-origin: top center;
+}
+
+.leg-a {
+    left: 18px;
+    animation: leg-run 0.3s ease-in-out infinite alternate;
+}
+
+.leg-b {
+    left: 43px;
+    animation: leg-run 0.3s ease-in-out infinite alternate-reverse;
+}
+
+.leg-c {
+    left: 68px;
+    animation: leg-run 0.3s ease-in-out infinite alternate;
+}
+
+@keyframes deer-hop {
+    from {
+        translate: 0 -2px;
+        rotate: -1deg;
+    }
+    to {
+        translate: 0 7px;
+        rotate: 2deg;
+    }
+}
+
+@keyframes leg-run {
+    from {
+        transform: rotate(24deg);
+    }
+    to {
+        transform: rotate(-28deg);
+    }
+}
+
+.santa-spark {
+    position: absolute;
+    color: #fff;
+    font-size: 22px;
+    text-shadow: 0 0 8px #fff;
+    animation: sparkle 1s infinite alternate;
+}
+
+.spark-a {
+    left: 275px;
+    top: 48px;
+}
+
+.spark-b {
+    right: 0;
+    top: 155px;
+    animation-delay: 0.4s;
+}
+
+@keyframes sparkle {
+    from {
+        opacity: 0.3;
+        transform: scale(0.7);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1.2);
+    }
+}
+
+/* Сообщения и кнопки */
+.message {
+    position: absolute;
+    top: 40%;
+    left: 50%;
+    transform: translate(-50%, -50%) scale(0);
+    font-family: 'Marck Script', cursive;
+    font-size: 70px;
+    color: #fff;
+    text-shadow: 0 0 30px rgba(255, 255, 255, 0.8);
+    z-index: 100;
+    pointer-events: none;
+    transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    white-space: nowrap;
+}
+
+.message.show {
+    transform: translate(-50%, -50%) scale(1);
+}
+
+.controls {
+    margin-top: 20px;
+    z-index: 10;
+    height: 60px;
+    position: relative;
+}
+
+.btn {
+    padding: 15px 50px;
+    font-size: 20px;
+    font-family: 'Montserrat', sans-serif;
+    font-weight: bold;
+    color: #fff;
+    background: linear-gradient(to bottom, #d32f2f, #b71c1c);
+    border: 2px solid #ffd700;
+    border-radius: 50px;
+    cursor: pointer;
+    text-transform: uppercase;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.5);
+    transition: all 0.3s;
+    display: none;
+}
+
+.btn:hover {
+    transform: scale(1.05);
+    box-shadow: 0 0 20px #ffd700;
+}
+
+.btn.show {
+    display: inline-block;
+}
+
+/* Оверлей подарка */
+.gift-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.6);
+    z-index: 250;
+    display: none;
+}
+
+.gift-overlay.visible {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+}
+
+.gift-modal {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+}
+
+.gift-big {
+    cursor: pointer;
+    text-align: center;
+    transition: transform 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275), opacity 0.4s;
+    opacity: 0;
+    transform: scale(0);
+}
+
+.gift-big:hover {
+    filter: brightness(1.15);
+}
+
+.gift-big-emoji {
+    display: inline-block;
+    font-size: 180px;
+    line-height: 1;
+    pointer-events: none;
+    filter: drop-shadow(0 0 30px rgba(255, 215, 0, 0.6));
+}
+
+.gift-big-hint {
+    font-family: 'Marck Script', cursive;
+    font-size: 36px;
+    color: #ffd700;
+    text-shadow: 0 0 20px rgba(255, 215, 0, 0.8);
+    white-space: nowrap;
+    margin-top: 20px;
+    opacity: 0;
+    transform: scale(0);
+    transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275), opacity 0.4s;
+}
+
+.gift-big-hint.visible {
+    transform: scale(1);
+    opacity: 1;
+}
+
+.gift-loot {
+    position: absolute;
+    bottom: 40px;
+    text-align: center;
+    width: 100%;
+    display: none;
+    pointer-events: none;
+}
+
+.gift-loot.visible {
+    display: block;
+}
+
+.loot-row {
+    display: inline-block;
+    font-size: 40px;
+    margin: 0 6px;
+    animation: loot-pop 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+@keyframes loot-pop {
+    0% {
+        transform: scale(0) rotate(-180deg);
+        opacity: 0;
+    }
+    100% {
+        transform: scale(1) rotate(0);
+        opacity: 1;
+    }
+}
+
+.falling-item {
+    position: fixed;
+    font-size: 56px;
+    z-index: 400;
+    pointer-events: none;
+    transform: translate(-50%, -50%);
+    will-change: transform;
+}
+
+/* Модальное окно свитка */
+.scroll-modal {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.8);
+    z-index: 500;
+    display: none;
+}
+
+.scroll-modal.visible {
+    display: block;
+}
+
+.scroll-paper {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%) scaleX(0);
+    width: 90%;
+    max-width: 520px;
+    background: linear-gradient(135deg, #f5e6c8, #e8d4a8);
+    border: 4px solid #c9a86a;
+    border-radius: 16px;
+    padding: 40px 30px;
+    color: #5d3a1a;
+    box-shadow: 0 0 60px rgba(255, 215, 0, 0.5);
+    text-align: center;
+    opacity: 0;
+    transition: transform 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275), opacity 0.5s;
+}
+
+.scroll-modal.visible .scroll-paper {
+    transform: translate(-50%, -50%) scaleX(1);
+    opacity: 1;
+}
+
+.scroll-title {
+    font-family: 'Marck Script', cursive;
+    font-size: 42px;
+    color: #8b0000;
+    margin-bottom: 20px;
+}
+
+.scroll-text {
+    font-size: 17px;
+    line-height: 1.6;
+    margin-bottom: 25px;
+}
+
+.scroll-close {
+    padding: 12px 40px;
+    font-size: 16px;
+    font-weight: bold;
+    font-family: 'Montserrat', sans-serif;
+    color: #fff;
+    background: linear-gradient(to bottom, #d32f2f, #b71c1c);
+    border: 2px solid #ffd700;
+    border-radius: 50px;
+    cursor: pointer;
+    transition: all 0.3s;
+}
+
+.scroll-close:hover {
+    transform: scale(1.05);
+    box-shadow: 0 0 15px #ffd700;
+}
+
+/* Адаптивность под мобильные устройства*/
+@media (max-width: 800px) {
+    /* Опускаем игру ниже, чтобы было удобно играть */
+    body {
+        padding-top: 80px; 
+    }
+
+    .title {
+        font-size: 32px;
+        margin-bottom: 10px;
+    }
+
+    .hud {
+        font-size: 16px;
+        padding: 5px 15px;
+        top: 15px;
+        right: 15px;
+    }
+
+    .difficulty-menu {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        align-items: center;
+        margin-bottom: 15px;
+    }
+
+    .diff-btn {
+        margin: 0;
+        width: 80%;
+        max-width: 280px;
+        font-size: 14px;
+        padding: 8px 15px;
+    }
+
+    /* Ужимаем само поле, чтобы скрипт правильно распределял расстояние между носками */
+    .game-area {
+        height: 220px;
+        width: 95vw;
+    }
+
+    .sock-wrapper.clickable:hover .sock-body {
+        filter: drop-shadow(0 0 5px rgba(255, 215, 0, 0.8));
+    }
+
+    /* Уменьшаем носки и делаем их ровнее */
+    .sock-wrapper {
+        transform: scale(0.55) rotate(5deg);
+        transform-origin: 18px 10px;
+    }
+    
+    .sock-wrapper.clickable:hover {
+        transform: scale(0.55) rotate(5deg) translateY(-3px);
+    }
+
+    .santa-container {
+        top: 12%;
+        transform: scale(0.5);
+        transform-origin: top left;
+    }
+    
+    .santa-scene {
+        transform: scale(0.6);
+    }
+
+    .message {
+        font-size: 36px;
+    }
+
+    .btn {
+        padding: 12px 25px;
+        font-size: 15px;
+    }
+
+    .gift-big-emoji {
+        font-size: 100px;
+    }
+
+    .gift-big-hint {
+        font-size: 20px;
+        margin-top: 15px;
+    }
+
+    .falling-item {
+        font-size: 32px;
+    }
+    
+    .loot-row {
+        font-size: 22px;
+    }
+
+    .scroll-paper {
+        width: 95%;
+        padding: 20px 15px;
+    }
+    
+    .scroll-title {
+        font-size: 24px;
+        margin-bottom: 10px;
+    }
+    
+    .scroll-text {
+        font-size: 13px;
+        line-height: 1.4;
+    }
+    
+    .scroll-close {
+        padding: 10px 25px;
+        font-size: 14px;
+    }
+}
