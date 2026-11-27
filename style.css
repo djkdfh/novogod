@@ -1043,9 +1043,8 @@ body {
 
 /* Адаптивность под мобильные устройства*/
 @media (max-width: 800px) {
-    /* Опускаем игру ниже, чтобы было удобно играть */
     body {
-        padding-top: 80px; 
+        padding-top: 40px;
     }
 
     .title {
@@ -1065,7 +1064,7 @@ body {
         flex-direction: column;
         gap: 8px;
         align-items: center;
-        margin-bottom: 15px;
+        margin-bottom: 10px;
     }
 
     .diff-btn {
@@ -1076,64 +1075,65 @@ body {
         padding: 8px 15px;
     }
 
-    /* Ужимаем само поле, чтобы скрипт правильно распределял расстояние между носками */
     .game-area {
-        height: 220px;
         width: 95vw;
+        max-width: 350px;
+        height: 200px;
+        margin: 0 auto;
     }
 
-    .sock-wrapper.clickable:hover .sock-body {
-        filter: drop-shadow(0 0 5px rgba(255, 215, 0, 0.8));
-    }
-
-    /* Уменьшаем носки и делаем их ровнее */
     .sock-wrapper {
-        transform: scale(0.55) rotate(5deg);
+        transform: scale(0.45) rotate(5deg);
         transform-origin: 18px 10px;
     }
     
     .sock-wrapper.clickable:hover {
-        transform: scale(0.55) rotate(5deg) translateY(-3px);
+        transform: scale(0.45) rotate(5deg) translateY(-3px);
     }
 
     .santa-container {
-        top: 12%;
-        transform: scale(0.5);
+        top: 10%;
+        transform: scale(0.4);
         transform-origin: top left;
     }
     
     .santa-scene {
-        transform: scale(0.6);
+        transform: scale(0.5);
     }
 
     .message {
-        font-size: 36px;
+        font-size: 30px;
+    }
+
+    .controls {
+        margin-top: 10px;
+        height: 50px;
     }
 
     .btn {
-        padding: 12px 25px;
-        font-size: 15px;
+        padding: 10px 20px;
+        font-size: 14px;
     }
 
     .gift-big-emoji {
-        font-size: 100px;
+        font-size: 80px;
     }
 
     .gift-big-hint {
-        font-size: 20px;
-        margin-top: 15px;
+        font-size: 18px;
+        margin-top: 10px;
     }
 
     .falling-item {
-        font-size: 32px;
+        font-size: 28px;
     }
     
     .loot-row {
-        font-size: 22px;
+        font-size: 20px;
     }
 
     .scroll-paper {
-        width: 95%;
+        width: 90%;
         padding: 20px 15px;
     }
     
@@ -1148,7 +1148,7 @@ body {
     }
     
     .scroll-close {
-        padding: 10px 25px;
+        padding: 10px 20px;
         font-size: 14px;
     }
 }
